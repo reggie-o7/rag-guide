@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build Your First RAG App: A Resource Guide</title>
+<meta name="description" content="A resource guide for Penn State computer science students building their first retrieval-augmented generation (RAG) app.">
+<style>
+  :root {
+    --bg: #f7f7f7;
+    --paper: #ffffff;
+    --ink: #111111;
+    --muted: #555555;
+    --line: #dddddd;
+    --accent: #111111;
+    --accent-soft: #ececec;
+    --step: #6b6b6b;
+    --code-bg: #eeeeee;
+    --max: 760px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 18px/1.65 Georgia, "Times New Roman", serif;
+  }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:hover { text-decoration-thickness: 2px; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--step); outline-offset: 2px; }
+  .skip {
+    position: absolute; left: -999px; top: 8px;
+    background: var(--ink); color: #fff; padding: 8px 14px; z-index: 100;
+  }
+  .skip:focus { left: 8px; }
+
+  /* Header */
+  .site-header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(247, 247, 247, 0.95);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  .site-header .inner {
+    max-width: 1180px; margin: 0 auto; padding: 12px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .brand { font-weight: 700; font-size: 16px; color: var(--ink); text-decoration: none; }
+  .brand span { color: var(--step); }
+  .site-header nav a {
+    font-size: 15px; margin-left: 18px; text-decoration: none; color: var(--muted);
+  }
+  .site-header nav a:hover { color: var(--accent); }
+
+  /* Hero */
+  .hero {
+    background: var(--accent); color: #fff;
+    padding: 72px 24px 64px;
+  }
+  .hero .inner { max-width: var(--max); margin: 0 auto; }
+  .eyebrow {
+    font: 600 13px/1 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase;
+    color: #bbbbbb; margin: 0 0 16px;
+  }
+  .hero h1 { font-size: clamp(34px, 6vw, 52px); line-height: 1.1; margin: 0 0 18px; font-weight: 700; }
+  .hero .lede { font-size: 21px; color: #e5e5e5; margin: 0 0 28px; }
+  .problem {
+    background: rgba(255,255,255,0.08); border-left: 4px solid #ffffff;
+    padding: 18px 22px; border-radius: 4px;
+  }
+  .problem strong { display: block; font: 700 14px system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #cccccc; margin-bottom: 6px; }
+  .problem p { margin: 0; color: #fff; }
+  .start-btn {
+    display: inline-block; margin-top: 28px; background: #fff; color: var(--accent);
+    font: 700 16px system-ui, sans-serif; padding: 12px 22px; border-radius: 4px; text-decoration: none;
+  }
+  .start-btn:hover { background: #cccccc; color: var(--ink); }
+
+  /* Pipeline strip */
+  .pipeline {
+    max-width: 1000px; margin: -28px auto 0; padding: 0 24px; position: relative;
+  }
+  .pipeline ol {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 0;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 6px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    font-family: system-ui, sans-serif;
+  }
+  .pipeline li { border-right: 1px solid var(--line); }
+  .pipeline li:last-child { border-right: 0; }
+  .pipeline a {
+    display: block; padding: 14px 10px; text-align: center; text-decoration: none; color: var(--ink);
+    font-size: 14px; line-height: 1.3;
+  }
+  .pipeline a:hover { background: var(--accent-soft); }
+  .pipeline b { display: block; color: var(--step); font-size: 12px; letter-spacing: .08em; margin-bottom: 4px; }
+
+  /* Layout */
+  main { max-width: var(--max); margin: 0 auto; padding: 56px 24px 40px; }
+  section { margin-bottom: 64px; }
+  h2 {
+    font-size: 30px; line-height: 1.2; margin: 0 0 18px;
+    padding-bottom: 10px; border-bottom: 2px solid var(--ink);
+  }
+  h3 { font-size: 22px; margin: 32px 0 10px; }
+  .part-label {
+    font: 700 13px system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--step); margin: 0 0 6px;
+  }
+  .section-intro { font-size: 19px; color: var(--muted); }
+
+  /* TOC */
+  .toc { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 24px 28px; }
+  .toc h2 { border: 0; padding: 0; font-size: 22px; margin-bottom: 10px; }
+  .toc ol { margin: 0; padding-left: 22px; font-family: system-ui, sans-serif; font-size: 16px; }
+  .toc > ol > li { margin: 8px 0; font-weight: 600; }
+  .toc ol ol { font-weight: 400; margin-top: 4px; }
+  .toc ol ol li { margin: 3px 0; }
+  .toc a { text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  /* Glossary */
+  dl.glossary { margin: 0; }
+  dl.glossary dt { font-weight: 700; margin-top: 14px; }
+  dl.glossary dd { margin: 2px 0 0 0; }
+
+  /* Resource cards */
+  .resource {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 6px;
+    padding: 30px 32px; margin-bottom: 36px;
+  }
+  .resource .stage {
+    display: inline-block; font: 700 12px system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--step); background: #eeeeee; padding: 4px 10px; border-radius: 3px; margin-bottom: 12px;
+  }
+  .resource h3 { margin: 0 0 4px; font-size: 24px; line-height: 1.25; }
+  .resource .source { margin: 0; font: 15px system-ui, sans-serif; color: var(--muted); }
+  .resource .links { margin: 8px 0 18px; font: 15px system-ui, sans-serif; word-break: break-word; }
+  .resource .links a { display: block; margin: 2px 0; }
+  .resource h4 {
+    font: 700 14px system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted); margin: 22px 0 6px;
+  }
+  .resource ul { padding-left: 22px; margin: 0; }
+  .resource li { margin: 6px 0; }
+  .back { font: 14px system-ui, sans-serif; margin-top: 18px; }
+
+  code {
+    font: 0.86em ui-monospace, Consolas, "Courier New", monospace;
+    background: var(--code-bg); padding: 1px 5px; border-radius: 3px;
+  }
+  .formula {
+    background: var(--accent-soft); border-radius: 6px; padding: 18px; margin: 18px 0;
+    text-align: center; font-size: 22px;
+  }
+  .callout {
+    border-left: 4px solid var(--accent); background: var(--accent-soft);
+    padding: 14px 18px; border-radius: 0 4px 4px 0; margin: 18px 0;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--line); background: var(--paper);
+    font: 15px/1.6 system-ui, sans-serif; color: var(--muted);
+  }
+  footer .inner { max-width: var(--max); margin: 0 auto; padding: 28px 24px; }
+  footer p { margin: 4px 0; }
+
+  @media (max-width: 760px) {
+    body { font-size: 17px; }
+    .site-header nav { display: none; }
+    .pipeline ol { grid-template-columns: repeat(2, 1fr); }
+    .pipeline li { border-bottom: 1px solid var(--line); }
+    .pipeline li:nth-child(2n) { border-right: 0; }
+    .resource { padding: 22px 20px; }
+  }
+  @media print {
+    .site-header, .pipeline, .start-btn, .back { display: none; }
+    .hero { background: none; color: var(--ink); padding: 0; }
+    .hero .lede, .problem p { color: var(--ink); }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="#top">Build Your First <span>RAG</span> App</a>
+    <nav aria-label="Main">
+      <a href="#contents">Contents</a>
+      <a href="#about">About the Guide</a>
+      <a href="#resources">Resources</a>
+      <a href="#glossary">Glossary</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div class="inner">
+    <p class="eyebrow">A resource guide for Penn State CS students</p>
+    <h1>Build Your First RAG App</h1>
+    <p class="lede">Six online resources that take you from "What is retrieval-augmented generation?" to a working app you can explain line by line.</p>
+    <div class="problem">
+      <strong>The problem</strong>
+      <p>Material online about RAG is overwhelming, often outdated, and tends to skip the concepts. Many students end up copying a tutorial that runs but that they can't explain, which becomes a real problem when an interviewer asks how their project works. This guide points you to six reliable resources, in the order you'll need them, so you understand what you're building.</p>
+    </div>
+    <a class="start-btn" href="#resources">Start with Step 1 &rarr;</a>
+  </div>
+</div>
+
+<nav class="pipeline" aria-label="Pipeline steps">
+  <ol>
+    <li><a href="#r1"><b>STEP 1</b>Understand RAG</a></li>
+    <li><a href="#r2"><b>STEP 2</b>Clean the text</a></li>
+    <li><a href="#r3"><b>STEP 3</b>Chunk it</a></li>
+    <li><a href="#r4"><b>STEP 4</b>Embed it</a></li>
+    <li><a href="#r5"><b>STEP 5</b>Retrieve</a></li>
+    <li><a href="#r6"><b>STEP 6</b>Generate</a></li>
+  </ol>
+</nav>
+
+<main id="main">
+
+  <section class="toc" id="contents">
+    <h2>Table of Contents</h2>
+    <ol>
+      <li><a href="#about">About This Guide</a>
+        <ol>
+          <li><a href="#whats-in">What's in the guide</a></li>
+          <li><a href="#who-for">Who the guide is for</a></li>
+          <li><a href="#assumes">What the guide assumes you know</a></li>
+          <li><a href="#organized">How the guide is organized</a></li>
+          <li><a href="#tips">Tips for using the guide</a></li>
+        </ol>
+      </li>
+      <li><a href="#resources">The Resources</a>
+        <ol>
+          <li><a href="#r1">Step 1: Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a></li>
+          <li><a href="#r2">Step 2: Python <code>re</code> documentation</a></li>
+          <li><a href="#r3">Step 3: Best Chunking Strategies for RAG (and LLMs) in 2026</a></li>
+          <li><a href="#r4">Step 4: Gemini API: Embeddings</a></li>
+          <li><a href="#r5">Step 5: NumPy documentation</a></li>
+          <li><a href="#r6">Step 6: Gemini API: Text generation</a></li>
+        </ol>
+      </li>
+      <li><a href="#glossary">Glossary of Key Terms</a></li>
+    </ol>
+  </section>
+
+  <section id="about">
+    <p class="part-label">Part 1</p>
+    <h2>About This Guide</h2>
+    <p class="section-intro">This section explains what the guide covers, who it is written for, what it expects you to know already, and how to get the most out of it.</p>
+
+    <h3 id="whats-in">What's in the guide</h3>
+    <p>The guide presents six online resources for building a retrieval-augmented generation (RAG) app: one research paper, one technical article, and four sets of official documentation. Each resource has a title, a link, an abstract that explains what it is and why it matters for your project, and tips for using it efficiently.</p>
+    <p>A RAG app answers questions using your own documents. It searches the documents for the passages most relevant to a question, then hands those passages to a large language model (LLM) with an instruction to answer only from them. The scope of this guide is a small, first RAG project built in Python, using Google's Gemini API and a corpus of a few dozen pages of text. It does not cover deploying an app to production or using paid vector databases.</p>
+
+    <h3 id="who-for">Who the guide is for</h3>
+    <p>This guide is for Penn State computer science students, mainly sophomores and juniors, who know Python but haven't built anything with an LLM. Its purpose is to help you build your first RAG app as a personal or club project.</p>
+    <p>Personal projects strengthen a résumé, and projects that use AI stand out to recruiters right now. A RAG app is only valuable on a résumé, though, if you can explain how it works. That is why each abstract focuses on understanding what each step does, not only on getting code to run.</p>
+
+    <h3 id="assumes">What the guide assumes you know</h3>
+    <p>The guide assumes you are comfortable with:</p>
+    <ul>
+      <li>Writing and running Python programs, and installing packages with <code>pip</code></li>
+      <li>Calling a web API and working with the JSON it returns</li>
+      <li>Basic data structures, such as lists, arrays, and dictionaries</li>
+    </ul>
+    <p>It does <em>not</em> assume you have used an LLM API, embeddings, or a vector database before. How familiar you are with each resource will vary, so key terms like <em>embedding</em>, <em>chunk</em>, and <em>cosine similarity</em> are defined in the <a href="#glossary">glossary</a> at the end of this guide.</p>
+
+    <h3 id="organized">How the guide is organized</h3>
+    <p>The guide is organized as a step-by-step path through building a RAG app, so the resources appear in the order you will need them:</p>
+    <ol>
+      <li><strong>Understand RAG:</strong> learn why RAG exists and how it works.</li>
+      <li><strong>Clean the text:</strong> remove noise from your source documents.</li>
+      <li><strong>Chunk it:</strong> split documents into small, searchable pieces.</li>
+      <li><strong>Embed it:</strong> turn each chunk into a vector of numbers.</li>
+      <li><strong>Retrieve:</strong> find the chunks most similar to a question.</li>
+      <li><strong>Generate:</strong> have the LLM write an answer from those chunks.</li>
+    </ol>
+    <p>Every resource uses the same layout: the step it belongs to, its title and link, an abstract, and a list of tips.</p>
+
+    <h3 id="tips">Tips for using the guide</h3>
+    <ul>
+      <li><strong>New to RAG?</strong> Read the steps in order. Step 1 gives you the vocabulary for everything after it.</li>
+      <li><strong>Stuck on one part?</strong> Use the step bar at the top of the page or the table of contents to jump straight to the step you're working on.</li>
+      <li><strong>Build as you read.</strong> Each step produces one part of the app, so finish one before moving to the next.</li>
+      <li><strong>Check the dates.</strong> RAG tools change quickly. If a tutorial you find elsewhere doesn't match the official documentation linked here, trust the documentation.</li>
+    </ul>
+  </section>
+
+  <section id="resources">
+    <p class="part-label">Part 2</p>
+    <h2>The Resources</h2>
+    <p class="section-intro">The six resources below follow the order of the RAG pipeline. Each one covers a single step, from understanding the idea behind RAG to generating the final answer.</p>
+
+    <!-- 1 -->
+    <article class="resource" id="r1">
+      <span class="stage">Step 1 · Understand RAG</span>
+      <h3>Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</h3>
+      <p class="source">Patrick Lewis et al. · arXiv / NeurIPS 2020</p>
+      <p class="links"><a href="https://arxiv.org/abs/2005.11401">https://arxiv.org/abs/2005.11401</a></p>
+
+      <h4>Abstract</h4>
+      <p>This 2020 paper introduced RAG and explains the core concepts behind every RAG app. It was written by Patrick Lewis and eleven co-authors from Facebook AI Research, University College London, and New York University, and was published at NeurIPS 2020, a peer-reviewed conference. The introduction explains why language models fall short: they can't easily expand or revise their memory, can't explain their predictions, and may "hallucinate." The paper's solution is to connect a language model to a searchable database of Wikipedia articles. When a question comes in, a retriever searches Wikipedia for the most relevant passages, and the language model uses those passages to write its answer. The authors tested two versions: one that uses the same set of passages for the entire answer, and one that can switch to different passages as it writes. They then tested both versions on many tasks that require factual knowledge, including three question-answering benchmarks. The paper shows two advantages of RAG: you can update the model's knowledge by changing the documents, and you can see which passages the model used. Understanding these ideas will help you explain your project's design in an interview, instead of saying you just followed a tutorial.</p>
+
+      <h4>Tips</h4>
+      <ul>
+        <li>Read the abstract, the introduction, and the overview figure (Figure 1). Skip the math and the experiment tables.</li>
+        <li>Use the HTML version instead of the PDF so you can click the citations, which appear as bracketed numbers.</li>
+        <li>The paper's setup (a seq2seq model and a Wikipedia index) is older than the tools in this guide. The idea is the same, but the tools have changed.</li>
+      </ul>
+      <p class="back"><a href="#contents">&uarr; Back to contents</a></p>
+    </article>
+
+    <!-- 2 -->
+    <article class="resource" id="r2">
+      <span class="stage">Step 2 · Clean the text</span>
+      <h3><code>re</code>: Regular Expression Operations</h3>
+      <p class="source">Python Software Foundation · Official Python documentation</p>
+      <p class="links">
+        <a href="https://docs.python.org/3/library/re.html">https://docs.python.org/3/library/re.html</a>
+        <a href="https://docs.python.org/3/howto/regex.html">Regular Expression HOWTO: https://docs.python.org/3/howto/regex.html</a>
+      </p>
+
+      <h4>Abstract</h4>
+      <p>Python's <code>re</code> module lets you clean messy source text before you chunk it, which matters because bad text leads to bad embeddings and bad retrieval. This is the official Python documentation for the built-in regular expression module, so there is nothing to install. The reference page covers pattern syntax, functions such as <code>re.sub()</code>, <code>re.split()</code>, and <code>re.findall()</code>, and the flags. The companion HOWTO describes itself as an introductory tutorial that is gentler than the library reference, and it teaches the same ideas step by step. Text copied from a Wikipedia page, for example, is messy: it has citation markers like <code>[12]</code>, extra blank lines, and leftover table fragments. If that noise stays in your chunks, it gets embedded too and makes the search less accurate.</p>
+
+      <h4>Tips</h4>
+      <ul>
+        <li>Start with the HOWTO, not the reference page. The reference is hard to read as a beginner.</li>
+        <li><code>re.sub()</code> is the function you'll use most. For example, <code>re.sub(r"\[\d+\]", "", text)</code> removes citation brackets.</li>
+        <li>Write patterns as raw strings (<code>r"..."</code>) so backslashes work correctly.</li>
+        <li>Test each pattern on a short sample before running it on the whole corpus.</li>
+      </ul>
+      <p class="back"><a href="#contents">&uarr; Back to contents</a></p>
+    </article>
+
+    <!-- 3 -->
+    <article class="resource" id="r3">
+      <span class="stage">Step 3 · Chunk it</span>
+      <h3>Best Chunking Strategies for RAG (and LLMs) in 2026</h3>
+      <p class="source">Bex Tuychiev · Firecrawl blog · updated February 24, 2026</p>
+      <p class="links"><a href="https://www.firecrawl.dev/blog/best-chunking-strategies-rag">https://www.firecrawl.dev/blog/best-chunking-strategies-rag</a></p>
+
+      <h4>Abstract</h4>
+      <p>This article compares the main ways to split documents into chunks, which is the first design decision you make when building a RAG app. It is a technical blog post by Bex Tuychiev for Firecrawl, updated February 24, 2026. The article covers seven strategies: recursive character, semantic, page-level, LLM-based, size-based, sentence-based, and late chunking. Each one has working code, pros and cons, and benchmark data from NVIDIA, Chroma, and other teams. The article ends with a decision framework and a full pipeline example. Chunking directly affects retrieval quality: the article reports that semantic chunking can improve recall by up to 9% over simpler methods. Because Firecrawl sells a data-collection tool, the article promotes its product in places, but the chunking content is useful on its own.</p>
+
+      <h4>Tips</h4>
+      <ul>
+        <li>Start with recursive or size-based chunking. Semantic chunking has to embed every sentence, which costs API calls or local compute.</li>
+        <li>Use the decision framework section near the end. It has a table that maps your situation to a strategy.</li>
+        <li>Tune chunk size to your questions. The article suggests 256 to 512 tokens for factoid questions and 1,024 or more for analytical ones.</li>
+        <li>Skip the Firecrawl product mentions. You can use your own documents.</li>
+      </ul>
+      <p class="back"><a href="#contents">&uarr; Back to contents</a></p>
+    </article>
+
+    <!-- 4 -->
+    <article class="resource" id="r4">
+      <span class="stage">Step 4 · Embed it</span>
+      <h3>Gemini API: Embeddings</h3>
+      <p class="source">Google AI for Developers · Official documentation</p>
+      <p class="links"><a href="https://ai.google.dev/gemini-api/docs/embeddings">https://ai.google.dev/gemini-api/docs/embeddings</a></p>
+
+      <h4>Abstract</h4>
+      <p>This is Google's official guide to turning text into embeddings, the numeric form that lets a RAG app search by meaning instead of by keywords. It is the official documentation for the Gemini embedding models, with code in Python, JavaScript, Java, Go, and REST. It covers <code>gemini-embedding-2</code>, the first multimodal Gemini embedding model, and <code>gemini-embedding-001</code>, which is still available for text-only use. It also explains task types and output sizes, and it mentions Google's managed File Search tool. Getting embeddings right affects every retrieval result, because your app makes this call for every chunk and every question.</p>
+
+      <h4>Tips</h4>
+      <ul>
+        <li>For <code>gemini-embedding-001</code>, use <code>RETRIEVAL_DOCUMENT</code> for chunks and <code>QUESTION_ANSWERING</code> or <code>RETRIEVAL_QUERY</code> for questions.</li>
+        <li>Skip File Search for a first project. It manages RAG for you, which hides the steps you're trying to learn.</li>
+        <li>Keep your API key in an environment variable, not in your code.</li>
+      </ul>
+      <p class="back"><a href="#contents">&uarr; Back to contents</a></p>
+    </article>
+
+    <!-- 5 -->
+    <article class="resource" id="r5">
+      <span class="stage">Step 5 · Retrieve</span>
+      <h3>NumPy: The Absolute Basics for Beginners, plus <code>numpy.dot</code> and <code>numpy.linalg.norm</code></h3>
+      <p class="source">NumPy · Official documentation</p>
+      <p class="links">
+        <a href="https://numpy.org/doc/stable/user/absolute_beginners.html">https://numpy.org/doc/stable/user/absolute_beginners.html</a>
+        <a href="https://numpy.org/doc/stable/reference/generated/numpy.dot.html">https://numpy.org/doc/stable/reference/generated/numpy.dot.html</a>
+        <a href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.norm.html">https://numpy.org/doc/stable/reference/generated/numpy.linalg.norm.html</a>
+      </p>
+
+      <h4>Abstract</h4>
+      <p>NumPy lets you do the retrieval step of RAG yourself by computing the cosine similarity between the question and every chunk, with no vector database. NumPy is an open-source Python library built around fast arrays of numbers. Its beginner's guide covers creating arrays, indexing and slicing, array attributes like shape, basic math, broadcasting, and summary functions like sum, min, and max. The <code>numpy.dot</code> reference page covers the dot product, and the <code>numpy.linalg.norm</code> page covers vector length (for a 1-D array with default settings, it returns the 2-norm). These are the two operations in cosine similarity:</p>
+      <div class="formula" role="math" aria-label="cosine similarity equals A dot B divided by the norm of A times the norm of B">
+        <math display="block">
+          <mrow>
+            <mtext>cosine similarity</mtext><mo>=</mo>
+            <mfrac>
+              <mrow><mover><mi>A</mi><mo>&rarr;</mo></mover><mo>&middot;</mo><mover><mi>B</mi><mo>&rarr;</mo></mover></mrow>
+              <mrow><mo>&Vert;</mo><mover><mi>A</mi><mo>&rarr;</mo></mover><mo>&Vert;</mo><mspace width="0.2em"/><mo>&Vert;</mo><mover><mi>B</mi><mo>&rarr;</mo></mover><mo>&Vert;</mo></mrow>
+            </mfrac>
+          </mrow>
+        </math>
+      </div>
+      <p>An embedding is just an array of numbers, and finding the best chunks means comparing arrays. For a small project, NumPy is enough. Writing the comparison yourself also means you can explain exactly how your retrieval works in an interview.</p>
+
+      <h4>Tips</h4>
+      <ul>
+        <li>Test your function on two small vectors you can check by hand before using real embeddings.</li>
+        <li>Scores closer to 1 mean more similar. In my own test, two related sentences scored 0.89 and two unrelated ones scored 0.47.</li>
+        <li>Read the "Basic array operations" section first. A simple <code>for</code> loop that calls your cosine similarity function on each chunk is enough for a small corpus.</li>
+        <li><code>np.argsort(scores)[::-1][:k]</code> returns the positions of the <em>k</em> highest scores, which are your top chunks.</li>
+        <li>A vector database like Chroma or FAISS only becomes worth it for much larger corpora. A corpus of about 35,000 words doesn't need one.</li>
+      </ul>
+      <p class="back"><a href="#contents">&uarr; Back to contents</a></p>
+    </article>
+
+    <!-- 6 -->
+    <article class="resource" id="r6">
+      <span class="stage">Step 6 · Generate</span>
+      <h3>Gemini API: Text Generation</h3>
+      <p class="source">Google AI for Developers · Official documentation</p>
+      <p class="links"><a href="https://ai.google.dev/gemini-api/docs/text-generation">https://ai.google.dev/gemini-api/docs/text-generation</a></p>
+
+      <h4>Abstract</h4>
+      <p>This guide covers the last step of a RAG app: sending the retrieved chunks and the user's question to Gemini to generate a grounded answer. It is the official Google documentation for generating text with Gemini models. The page covers a basic example, thinking levels, system instructions, generation settings like <code>max_output_tokens</code>, multimodal input, streaming, multi-turn chats, and stateless conversations. This is where retrieval finally becomes an answer, and how you write the prompt decides whether the model sticks to your chunks or starts making things up. For a RAG app, the most important section is system instructions, because that is where you tell the model to use only the retrieved chunks.</p>
+
+      <h4>Tips</h4>
+      <ul>
+        <li>Use the <code>system_instruction</code> parameter for a rule like "Answer only from the provided context. If the answer isn't there, say you don't know."</li>
+        <li>The examples use the newer Interactions API (<code>client.interactions.create</code> and <code>interaction.output_text</code>), so many older tutorials won't match.</li>
+        <li>Skip multimodal input and stateless conversations until your basic pipeline works.</li>
+      </ul>
+      <p class="back"><a href="#contents">&uarr; Back to contents</a></p>
+    </article>
+  </section>
+
+  <section id="glossary">
+    <p class="part-label">Part 3</p>
+    <h2>Glossary of Key Terms</h2>
+    <p class="section-intro">These terms appear throughout the guide. Each definition is written for someone who knows Python but is new to LLM development.</p>
+    <dl class="glossary">
+      <dt>Retrieval-augmented generation (RAG)</dt>
+      <dd>A technique where an app first retrieves passages from your documents that are relevant to a question, then asks an LLM to answer using only those passages.</dd>
+      <dt>Large language model (LLM)</dt>
+      <dd>A model, such as Gemini, that generates text from a prompt.</dd>
+      <dt>Corpus</dt>
+      <dd>The full set of documents your app can search.</dd>
+      <dt>Chunk</dt>
+      <dd>A small piece of a document, usually a few paragraphs long. Documents are split into chunks so that the app can retrieve only the relevant parts.</dd>
+      <dt>Embedding</dt>
+      <dd>A list of numbers (a vector) that represents the meaning of a piece of text. Texts with similar meanings have similar embeddings.</dd>
+      <dt>Cosine similarity</dt>
+      <dd>A score that measures how similar two embeddings are. Scores closer to 1 mean the texts are more similar in meaning.</dd>
+      <dt>Top-k retrieval</dt>
+      <dd>Keeping only the <em>k</em> chunks with the highest similarity scores (for example, the top 3) and passing them to the LLM.</dd>
+      <dt>Vector database</dt>
+      <dd>A database designed to store embeddings and quickly find the ones most similar to a query. Small projects can use NumPy instead.</dd>
+      <dt>Hallucination</dt>
+      <dd>When an LLM states something that sounds confident but is false or not supported by its sources.</dd>
+    </dl>
+    <p class="back"><a href="#contents">&uarr; Back to contents</a></p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="inner">
+    <p><strong>Build Your First RAG App: A Resource Guide</strong></p>
+    <p>Created by Reginald Holmes, Computer Science, Penn State University · Fall 2026</p>
+    <p>All resources linked in this guide were checked for availability in December 2026. Links lead to external sites not affiliated with this guide.</p>
+  </div>
+</footer>
+</body>
+</html>
